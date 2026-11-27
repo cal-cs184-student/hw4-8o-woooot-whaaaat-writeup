@@ -23,6 +23,22 @@
 			body {
 				font-family: 'Inter', sans-serif;
 			}
+
+			table.grid {
+				width: 100%;
+				border-collapse: collapse;
+				margin: 16px 0;
+			}
+
+			table.grid td {
+				text-align: center;
+				vertical-align: top;
+				padding: 6px;
+			}
+
+			table.grid img {
+				width: 100%;
+			}
 		</style>
 	</head>
 	<body>
@@ -83,13 +99,155 @@
 		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
 		<h2>Part 3: Handling collisions with other objects</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+		Describe your implementation of handling collisions with spheres and planes.
+		Collisions for spheres and planes follow a similar general idea. Check if the cloth point mass is penetrating the object if 
+		it's not pinned, then move the point of the cloth to the position on the object it should've been on that object.
+		So starting with spheres, I calculated whether the point mass was within the radius of the sphere by calculating
+		the distance between position of the point mass to the origin of the sphere and normalizing it and checking that 
+		it is less than the radius squared. This formula is derived geometrically from: . Then I calculated the tangent 
+		on the sphere by normalizing the vector of the point mass' position with the sphere origin and multiplying it by 
+		the radius starting from the origin. Finally I scaled by friction in the difference between the distance and the
+		last position to get the finally collision location. For the plane I had a similar process but my logic for 
+		calculating whether the point mass was penetrating a plane was by checking whether the point mass changed which side
+		of the plane it was on based on the dot product of distance of the current and last position from the plane point
+		with the normal.
+
+		<table class="grid">
+			<tr>
+				<td>
+					<img src="./images/p3_sphere_ks500.png" alt="Cloth on sphere, ks = 500"/>
+					<figcaption>\( k_s = 500 \)</figcaption>
+				</td>
+				<td>
+					<img src="./images/p3_sphere_ks5000.png" alt="Cloth on sphere, ks = 5000"/>
+					<figcaption>\( k_s = 5000 \) (default)</figcaption>
+				</td>
+				<td>
+					<img src="./images/p3_sphere_ks50000.png" alt="Cloth on sphere, ks = 50000"/>
+					<figcaption>\( k_s = 50000 \)</figcaption>
+				</td>
+			</tr>
+		</table>
+
+		<figure>
+			<img src="./images/p3_plane.png" alt="Cloth resting on the plane" style="width:60%"/>
+			<figcaption>Shaded cloth at rest on the plane</figcaption>
+		</figure>
+
 
 		<h2>Part 4: Handling self-collisions</h2>
 		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
 
 		<h2>Part 5: Shaders</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+		<p>A shader program is a program that runs in parallel on the GPU to execute parts of the graphics pipeline. The vertex
+		and fragment shaders execute the vertex processing and fragment processing stages, respectively. Together, they take
+		information from the application and eventually output the color of each pixel on the screen.
+		In our homework, the vertex shader transforms each vertex into screen space and passes the position, normal,
+		uv coordinates, and tangent to the fragment shader. Between these two stages, the rasterizer interpolates these vertex
+		values across each triangle, so each fragment receives its own position, normal, tangent, and uv.
+		The fragment shader then uses this information to apply the lighting formulas we learned, such as diffuse and
+		Blinn-Phong shading, to produce the color of each fragment. For material effects such as bump mapping, displacement
+		mapping, texture mapping, and mirrors, we modified the fragment shader to use a texture, and for displacement mapping
+		we also modified the vertex shader to move each vertex position along its normal.
+		For texture mapping, we look up the color using the fragment's uv coordinates; for bump mapping, we use the height map
+		to change the normal so the surface appears bumpy; and for the mirror, we reflect the view direction about the normal
+		and look up that reflected direction in the environment map.</p>
+
+Explain the Blinn-Phong shading model in your own words.
+		<p>The Blinn-Phong shading model adds ambient light and specular reflection to the diffuse shading model. Diffuse
+		shading is given by \( k_d \, (I/r^2) \max(0, \mathbf{n} \cdot \mathbf{l}) \), which makes the surface brightest
+		where it faces the light. To get Blinn-Phong shading, we first add ambient light, \( k_a I_a \), which approximates
+		indirect light bouncing around the scene. Then we add the specular highlight,
+		\( k_s \, (I/r^2) \max(0, \mathbf{n} \cdot \mathbf{h})^p \), where \( \mathbf{h} \) is the half vector.
+		The half vector is halfway between the view direction and the light direction, so it is the normalized sum of the two.
+		The dot product is raised to the power \( p \), which controls how small and sharp the highlight is.</p>
+
+		<table class="grid">
+			<tr>
+				<td>
+					<img src="./images/p5_ambient.png" alt="Ambient component only"/>
+					<figcaption>Ambient only</figcaption>
+				</td>
+				<td>
+					<img src="./images/p5_diffuse.png" alt="Diffuse component only"/>
+					<figcaption>Diffuse only</figcaption>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<img src="./images/p5_specular.png" alt="Specular component only"/>
+					<figcaption>Specular only</figcaption>
+				</td>
+				<td>
+					<img src="./images/p5_phong.png" alt="Full Blinn-Phong model"/>
+					<figcaption>Full Blinn-Phong</figcaption>
+				</td>
+			</tr>
+		</table>
+		<p style="text-align: center;">\( k_a = 0.1,\ I_a = 1.0,\ k_d = 1.0,\ k_s = 0.5,\ p = 50 \)</p>
+
+		<h3>Texture mapping</h3>
+		<figure>
+			<img src="./images/p5_texture.png" alt="Texture mapping with a custom texture" style="width:60%"/>
+			<figcaption>Texture shader with a custom texture</figcaption>
+		</figure>
+
+		<h3>Bump and displacement mapping</h3>
+		<figure>
+			<img src="./images/p5_bump_cloth.png" alt="Bump mapping on the cloth" style="width:60%"/>
+			<figcaption>Bump mapping on the cloth (normal = 100, height = 0.05)</figcaption>
+		</figure>
+
+		<table class="grid">
+			<tr>
+				<td>
+					<img src="./images/p5_bump_sphere_16.png" alt="Bump mapping on the sphere, -o 16 -a 16"/>
+					<figcaption>Bump, <code>-o 16 -a 16</code></figcaption>
+				</td>
+				<td>
+					<img src="./images/p5_disp_sphere_16.png" alt="Displacement mapping on the sphere, -o 16 -a 16"/>
+					<figcaption>Displacement, <code>-o 16 -a 16</code></figcaption>
+				</td>
+			</tr>
+			<tr>
+				<td>
+					<img src="./images/p5_bump_sphere_128.png" alt="Bump mapping on the sphere, -o 128 -a 128"/>
+					<figcaption>Bump, <code>-o 128 -a 128</code></figcaption>
+				</td>
+				<td>
+					<img src="./images/p5_disp_sphere_128.png" alt="Displacement mapping on the sphere, -o 128 -a 128"/>
+					<figcaption>Displacement, <code>-o 128 -a 128</code></figcaption>
+				</td>
+			</tr>
+		</table>
+		<p style="text-align: center;">Sphere shots use normal = 100, height = 0.1</p>
+Compare the two approaches and resulting renders in your own words. Compare how your the two shaders react to the sphere by changing the sphere mesh’s coarseness by using -o 16 -a 16 and then -o 128 -a 128.
+		The difference in the approaches of bump mapping and displacement mapping is that bump mapping only modifies the fragment
+		shader to make the surface look bumpy but displacement mapping modifies the vertex shader as well to physically
+		change the height of different parts of the cloth to make it bumpy. In essence, bump mapping looks at the height map
+		in the u and v direction to estimate the height change in those directions and scaled it by the height and normal scaling factors.
+		Then I used it to tilt the normal and used Blinn-Phong shading with this new normal to make the texture look like there's a bump while the geometry is smooth.
+		In displacement mapping, I moved each vertex along its normal by its height value on the height map and this changes the shape of the vertex of the cloth and the sphere.
+		The coarseness of the sphere mesh affects the appearance of displacement mapping mainly where bump mapping looks basically the same. The brick pattern
+		looks more rough when there are more vertices, because displacement mapping moves each vertex by the height map, so with only 16 × 16 vertices
+		most of the brick detail falls between vertices and gets skipped, while with 128 × 128 the vertices can follow the bricks closely.
+
+		
+
+
+		<h3>Mirror shader</h3>
+		<table class="grid">
+			<tr>
+				<td>
+					<img src="./images/p5_mirror_cloth.png" alt="Mirror shader on the cloth"/>
+					<figcaption>Mirror shader on the cloth</figcaption>
+				</td>
+				<td>
+					<img src="./images/p5_mirror_sphere.png" alt="Mirror shader on the sphere"/>
+					<figcaption>Mirror shader on the sphere</figcaption>
+				</td>
+			</tr>
+		</table>
 
 		<h2>(Optional) Part 6: Extra Credit - Additional cloth simulation features!</h2>
 		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
