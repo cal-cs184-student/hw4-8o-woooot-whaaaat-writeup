@@ -68,7 +68,7 @@
 		<h2>Part 1: Masses and springs</h2>
 		To begin we need to actually construct the cloth. This isn't too hard as we just cut the cloth \(width-1\) times
 		to get \(width\) point masses and connect them with a series of springs.
-		We define 3 different kinds of connections: structural, bending, and shearing which are defined between weights
+		We define 3 different kinds of connections: structural, shearing, and bendng which are defined between weights
 		immediately next to each other, diagonal weights, and weights two away from each other respectively.
 
 		<figure>
@@ -96,7 +96,7 @@
 		With the exception of bending constraints which are weakened by multiplying the force by 0.2.
 		<br /><br />
 		Next, we actually apply these forces. We understand the position of an object as a combination of its starting
-		point, velocity and acceleration \(x_0+vt+at^2\).
+		point, velocity and acceleration \(x_0+vt+\frac{1}{2}at^2\).
 		Simplifying this we can approximate \(vt\) as the difference between the current and previous position. We also
 		add a dampening constant to act as energy lost to heat or air resistance or whatever.
 		This gets us the final equation of \(x_{n+1}=x_n+(1-d)\cdot (x_n-x_{n-1})+at^2\).
@@ -153,11 +153,11 @@
 				<tr>
 					<td style="text-align: center;">
 						<img src="images/p2_dampen0.png" width="400px" />
-						<figcaption>Low density</figcaption>
+						<figcaption>No dampening</figcaption>
 					</td>
 					<td style="text-align: center;">
 						<img src="images/p2_dampenfull.png" width="400px" />
-						<figcaption>High density</figcaption>
+						<figcaption>Full dampening</figcaption>
 					</td>
 				</tr>
 			</table>
@@ -406,24 +406,6 @@
 				</td>
 			</tr>
 		</table>
-
-		<h2>(Optional) Part 6: Extra Credit - Additional cloth simulation features!</h2>
-		Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-		magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-		consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
-		pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
-		laborum.
-
-		<h2>Additional Notes (please remove)</h2>
-		<ul>
-			<li>You can also add code if you'd like as so: <code>code code code</code></li>
-			<li>If you'd like to add math equations,
-				<ul>
-					<li>You can write inline equations like so: \( a^2 + b^2 = c^2 \)</li>
-					<li>You can write display equations like so: \[ a^2 + b^2 = c^2 \]</li>
-				</ul>
-			</li>
-		</ul>
 	</div>
 </body>
 
