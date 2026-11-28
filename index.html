@@ -168,8 +168,7 @@
 		</figure>
 
 		<h2>Part 3: Handling collisions with other objects</h2>
-		Describe your implementation of handling collisions with spheres and planes.
-		Collisions for spheres and planes follow a similar general idea. Check if the cloth point mass is penetrating
+		<p>Collisions for spheres and planes follow a similar general idea. Check if the cloth point mass is penetrating
 		the object if
 		it's not pinned, then move the point of the cloth to the position on the object it should've been on that
 		object.
@@ -183,7 +182,15 @@
 		side
 		of the plane it was on based on the dot product of distance of the current and last position from the plane
 		point
-		with the normal.
+		with the normal.</p>
+
+		<p>When comparing the different ks values from 500, 5000, and 50000, they show the different stiffness of the cloth.
+		At 500 the cloth hangs the lowest and clings to the sphere whereas 50000, it is wider and has fewer and larger folds
+		with 5000 being in the middle of the two. 
+		When there is a larger ks, the cloth is stiffer as the ks is the spring constant in Hooke's law and each spring 
+		force is calculated by ks * (current_length - rest_length). This means that a lower ks has a smaller spring force
+		and thus gravity stretches the cloth more. But with a higher ks like 50000, the springs only need to stretch a tiny amount
+		to hold the cloth up against gravity, and thus the fabric is less malleable and stretches and bends considerably less.</p>
 
 		<table class="grid">
 			<tr>
